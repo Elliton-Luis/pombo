@@ -56,6 +56,7 @@ let lastDateLabel = '';
 let pollTimer = null;
 let lastActivityAt = Date.now();
 let unreadCount = 0;
+let currentAccentHex = '#8b5cf6';
 let audioCtx = null;
 
 function playPopSound() {
@@ -86,6 +87,24 @@ function playPopSound() {
 
 function updateTitle() {
   document.title = unreadCount > 0 ? `(${unreadCount}) Pombo` : 'Pombo • Chat da Família';
+  updateFavicon(currentAccentHex, unreadCount);
+}
+
+function showBrowserNotification(msg) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  try {
+    const n = new Notification(`Pombo • ${msg.sender}`, {
+      body: msg.text,
+      tag: 'pombo-msg',
+      renotify: true,
+    });
+    n.onclick = () => {
+      window.focus();
+      n.close();
+    };
+  } catch {
+    // Ignora em navegadores sem suporte a Notification constructor
+  }
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -95,6 +114,13 @@ document.addEventListener('visibilitychange', () => {
     if (session) {
       markActiveAndPollNow();
     }
+  }
+});
+
+window.addEventListener('focus', () => {
+  if (unreadCount > 0) {
+    unreadCount = 0;
+    updateTitle();
   }
 });
 
@@ -258,9 +284,11 @@ function mergeMessages(incoming, notify = false) {
 
   if (notify && receivedFromOther) {
     playPopSound();
-    if (document.hidden) {
+    if (document.hidden || !document.hasFocus()) {
       unreadCount += 1;
       updateTitle();
+      const latestOther = [...incoming].reverse().find((m) => m.sender !== session?.role);
+      if (latestOther) showBrowserNotification(latestOther);
     }
   }
 }
@@ -413,6 +441,9 @@ loginForm.addEventListener('submit', async (e) => {
     }
 
     pinInput.value = '';
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission().catch(() => {});
+    }
     await enterChat({ role: selectedRole, pin });
   } catch {
     loginError.textContent = 'Erro de conexão. Tente de novo.';
@@ -533,21 +564,27 @@ function applyTheme(theme) {
   });
 }
 
-function updateFavicon(hex) {
+function updateFavicon(hex, badgeCount = 0) {
   if (!faviconLink) return;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="${hex}"/><path d="M17 36c0-9.5 7.5-17 17-17 4.2 0 7.5 1.8 9.8 4.4l5.2-1.4-2.2 4.8c1.4 2.4 2.2 5.2 2.2 8.2 0 9.4-7.6 17-17 17-4.5 0-8.6-1.7-11.6-4.5L14 50l2.2-6.2C16.7 41.4 17 38.8 17 36Z" fill="#fff"/><path d="M25 34c3.5-5.5 9.5-7 14-5.5-2.5 2.5-3.5 5.5-3.5 8.5-3.5 0-7.2-1-10.5-3Z" fill="${hex}" opacity="0.22"/><circle cx="40.5" cy="27.5" r="2" fill="${hex}"/><path d="M47 25.5l4 1.2-3.2 2.3" fill="#f59e0b"/></svg>`;
+  const label = badgeCount > 9 ? '9+' : String(badgeCount);
+  const badgeSvg =
+    badgeCount > 0
+      ? `<circle cx="50" cy="14" r="13" fill="#ef4444" stroke="#ffffff" stroke-width="2.5"/><text x="50" y="18.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${badgeCount > 9 ? '11' : '14'}" font-weight="700" fill="#ffffff">${label}</text>`
+      : '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="${hex}"/><path d="M17 36c0-9.5 7.5-17 17-17 4.2 0 7.5 1.8 9.8 4.4l5.2-1.4-2.2 4.8c1.4 2.4 2.2 5.2 2.2 8.2 0 9.4-7.6 17-17 17-4.5 0-8.6-1.7-11.6-4.5L14 50l2.2-6.2C16.7 41.4 17 38.8 17 36Z" fill="#fff"/><path d="M25 34c3.5-5.5 9.5-7 14-5.5-2.5 2.5-3.5 5.5-3.5 8.5-3.5 0-7.2-1-10.5-3Z" fill="${hex}" opacity="0.22"/><circle cx="40.5" cy="27.5" r="2" fill="${hex}"/><path d="M47 25.5l4 1.2-3.2 2.3" fill="#f59e0b"/>${badgeSvg}</svg>`;
   faviconLink.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
 function applyAccent(accentId) {
   const accent = ACCENTS.find((a) => a.id === accentId) || ACCENTS[0];
+  currentAccentHex = accent.hex;
   const root = document.documentElement.style;
   root.setProperty('--accent', accent.hex);
   root.setProperty('--accent-dark', accent.dark);
   root.setProperty('--accent-soft', accent.soft);
   root.setProperty('--accent-glow', accent.glow);
   if (metaThemeColor) metaThemeColor.setAttribute('content', accent.hex);
-  updateFavicon(accent.hex);
+  updateFavicon(accent.hex, unreadCount);
   localStorage.setItem(ACCENT_KEY, accent.id);
 
   for (const el of colorSwatches.children) {
