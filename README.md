@@ -6,9 +6,9 @@ Chat enxuto estilo WhatsApp para 2 dias, pronto para **Vercel + Upstash Redis** 
 
 1. Suba esta pasta para um repositório no GitHub e importe na **Vercel**.
 2. No painel do projeto na Vercel, vá em **Storage → Browse Marketplace → Upstash → Upstash for Redis** e crie um banco gratuito conectado ao projeto (isso já cria `UPSTASH_REDIS_REST_URL` e `UPSTASH_REDIS_REST_TOKEN`).
-3. Em **Settings → Environment Variables** (opcional, já tem padrão no código), você pode definir:
-   - `PIN_MAE` = `1620ae`
-   - `PIN_FILHO` = `0503jp`
+3. Em **Settings → Environment Variables**, configure:
+   - `PIN_MAE` = senha da mãe
+   - `PIN_FILHO` = senha do filho
 4. Faça um **Redeploy** e mande o link + a senha de cada um.
 
 ## Como funciona

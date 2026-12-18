@@ -1,11 +1,13 @@
 const crypto = require('node:crypto');
 const { getState, saveState, pruneMessages } = require('./_redis.js');
 
-const ROLE_PINS = {
-  Mãe: String(process.env.PIN_MAE || '1620ae'),
-  Filho: String(process.env.PIN_FILHO || '0503jp'),
-};
 const MAX_TEXT_LENGTH = 2000;
+
+function getRolePin(role) {
+  if (role === 'Mãe') return process.env.PIN_MAE || '';
+  if (role === 'Filho') return process.env.PIN_FILHO || '';
+  return '';
+}
 
 function timingSafeMatch(a, b) {
   const bufA = Buffer.from(String(a || ''));
@@ -15,8 +17,12 @@ function timingSafeMatch(a, b) {
 }
 
 module.exports = async function handler(req, res) {
+  if (!process.env.PIN_MAE || !process.env.PIN_FILHO) {
+    return res.status(500).json({ error: 'PIN_MAE ou PIN_FILHO não configurados.' });
+  }
+
   const role = req.headers['x-chat-role'] || req.query?.role || req.body?.sender || '';
-  const expectedPin = ROLE_PINS[role];
+  const expectedPin = getRolePin(role);
   const providedPin = req.headers['x-chat-pin'] || req.query?.pin || req.body?.pin || '';
 
   if (!expectedPin || !timingSafeMatch(String(providedPin).trim(), expectedPin)) {
