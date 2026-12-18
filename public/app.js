@@ -2,7 +2,9 @@ const SESSION_KEY = 'chat_familia_session_v1';
 const HISTORY_KEY = 'chat_familia_history_v1';
 const THEME_KEY = 'pombo_theme_v1';
 const ACCENT_KEY = 'pombo_accent_v1';
-const POLL_INTERVAL_MS = 2500;
+const POLL_FAST_MS = 3000;
+const POLL_MEDIUM_MS = 10000;
+const POLL_SLOW_MS = 30000;
 
 const ACCENTS = [
   { id: 'indigo', name: 'Índigo', hex: '#6366f1', dark: '#4f46e5', soft: 'rgba(99, 102, 241, 0.16)', glow: 'rgba(99, 102, 241, 0.28)' },
@@ -52,6 +54,7 @@ let otherLastReadAt = 0;
 let renderedIds = new Set();
 let lastDateLabel = '';
 let pollTimer = null;
+let lastActivityAt = Date.now();
 let unreadCount = 0;
 let audioCtx = null;
 
@@ -89,7 +92,9 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     unreadCount = 0;
     updateTitle();
-    if (session) fetchNewMessages();
+    if (session) {
+      markActiveAndPollNow();
+    }
   }
 });
 
@@ -234,6 +239,7 @@ function mergeMessages(incoming, notify = false) {
 
   if (added === 0) return;
 
+  lastActivityAt = Date.now();
   messages.sort((a, b) => a.createdAt - b.createdAt);
   saveLocalHistory();
 
@@ -262,7 +268,7 @@ function mergeMessages(incoming, notify = false) {
 function showLogin(errorMsg = '') {
   session = null;
   localStorage.removeItem(SESSION_KEY);
-  clearInterval(pollTimer);
+  clearTimeout(pollTimer);
   pollTimer = null;
   chatScreen.hidden = true;
   loginScreen.hidden = false;
@@ -325,6 +331,29 @@ async function fetchNewMessages(notify = true) {
   }
 }
 
+function getNextPollDelay() {
+  const idleMs = Date.now() - lastActivityAt;
+  if (idleMs < 60 * 1000) return POLL_FAST_MS;
+  if (idleMs < 5 * 60 * 1000) return POLL_MEDIUM_MS;
+  return POLL_SLOW_MS;
+}
+
+function scheduleNextPoll() {
+  clearTimeout(pollTimer);
+  if (!session) return;
+  pollTimer = setTimeout(async () => {
+    if (!document.hidden) {
+      await fetchNewMessages(true);
+    }
+    scheduleNextPoll();
+  }, getNextPollDelay());
+}
+
+function markActiveAndPollNow() {
+  lastActivityAt = Date.now();
+  fetchNewMessages(true).finally(() => scheduleNextPoll());
+}
+
 async function enterChat(savedSession) {
   session = savedSession;
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
@@ -337,14 +366,9 @@ async function enterChat(savedSession) {
   messages = loadLocalHistory();
   renderAllMessages();
 
+  lastActivityAt = Date.now();
   await fetchNewMessages(false);
-
-  clearInterval(pollTimer);
-  pollTimer = setInterval(() => {
-    if (!document.hidden) {
-      fetchNewMessages(true);
-    }
-  }, POLL_INTERVAL_MS);
+  scheduleNextPoll();
 
   messageInput.focus();
 }
@@ -486,9 +510,11 @@ composer.addEventListener('submit', async (e) => {
     messageInput.value = '';
     autoResizeInput();
     toggleEmojiPicker(false);
+    lastActivityAt = Date.now();
     if (data.message) {
       mergeMessages([data.message], false);
     }
+    scheduleNextPoll();
     chatStatus.textContent = 'Conectado';
   } catch {
     chatStatus.textContent = 'Sem conexão ao enviar.';
