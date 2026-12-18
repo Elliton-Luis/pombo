@@ -3,6 +3,20 @@ const { getState, saveState, pruneMessages } = require('./_redis.js');
 
 const MAX_TEXT_LENGTH = 2000;
 
+function normalizeRole(rawRole) {
+  if (!rawRole) return '';
+  let decoded = String(rawRole);
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+    // Mantém original se não for URI-encoded
+  }
+  const lower = decoded.trim().toLowerCase();
+  if (lower === 'mãe' || lower === 'mae' || lower === 'mã£e') return 'Mãe';
+  if (lower === 'filho') return 'Filho';
+  return '';
+}
+
 function getRolePin(role) {
   if (role === 'Mãe') return process.env.PIN_MAE || '';
   if (role === 'Filho') return process.env.PIN_FILHO || '';
@@ -21,7 +35,8 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'PIN_MAE ou PIN_FILHO não configurados.' });
   }
 
-  const role = req.headers['x-chat-role'] || req.query?.role || req.body?.sender || '';
+  const rawRole = req.headers['x-chat-role'] || req.query?.role || req.body?.sender || '';
+  const role = normalizeRole(rawRole);
   const expectedPin = getRolePin(role);
   const providedPin = req.headers['x-chat-pin'] || req.query?.pin || req.body?.pin || '';
 

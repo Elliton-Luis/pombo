@@ -358,7 +358,7 @@ async function fetchNewMessages(notify = true) {
   try {
     const res = await fetch(`/api/messages?since=${lastTs}${seenParam}`, {
       headers: {
-        'x-chat-role': session.role,
+        'x-chat-role': encodeURIComponent(session.role),
         'x-chat-pin': session.pin,
       },
     });
@@ -449,7 +449,7 @@ loginForm.addEventListener('submit', async (e) => {
   try {
     const res = await fetch('/api/messages?verify=1', {
       headers: {
-        'x-chat-role': selectedRole,
+        'x-chat-role': encodeURIComponent(selectedRole),
         'x-chat-pin': pin,
       },
     });
@@ -545,7 +545,7 @@ composer.addEventListener('submit', async (e) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-chat-role': session.role,
+        'x-chat-role': encodeURIComponent(session.role),
         'x-chat-pin': session.pin,
       },
       body: JSON.stringify({
