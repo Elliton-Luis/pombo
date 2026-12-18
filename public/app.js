@@ -22,6 +22,12 @@ const themeOpts = document.querySelectorAll('.theme-opt');
 const colorSwatches = document.getElementById('color-swatches');
 const metaThemeColor = document.getElementById('meta-theme-color');
 const faviconLink = document.getElementById('favicon-link');
+const installBanner = document.getElementById('install-banner');
+const installSubtitle = document.getElementById('install-subtitle');
+const installBtn = document.getElementById('install-btn');
+const installClose = document.getElementById('install-close');
+
+let deferredInstallPrompt = null;
 
 const loginScreen = document.getElementById('login-screen');
 const chatScreen = document.getElementById('chat-screen');
@@ -653,6 +659,50 @@ document.addEventListener('click', (e) => {
   ) {
     toggleAppearancePopover(false);
   }
+});
+
+// PWA: Service Worker + Prompt de instalação
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+const isStandalone =
+  window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  if (isStandalone || sessionStorage.getItem('pombo_install_dismissed')) return;
+  deferredInstallPrompt = e;
+  installBtn.hidden = false;
+  installSubtitle.textContent = 'Instale na tela inicial como app';
+  installBanner.hidden = false;
+});
+
+if (isIos && !isStandalone && !sessionStorage.getItem('pombo_install_dismissed')) {
+  installBtn.hidden = true;
+  installSubtitle.textContent = 'No iPhone: Compartilhar (⬆️) → Adicionar à Tela de Início';
+  installBanner.hidden = false;
+}
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice.catch(() => {});
+  deferredInstallPrompt = null;
+  installBanner.hidden = true;
+});
+
+installClose.addEventListener('click', () => {
+  installBanner.hidden = true;
+  sessionStorage.setItem('pombo_install_dismissed', '1');
+});
+
+window.addEventListener('appinstalled', () => {
+  installBanner.hidden = true;
+  deferredInstallPrompt = null;
 });
 
 (function init() {

@@ -4,7 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#8b5cf6" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Pombo" />
   <title>Pombo • Chat da Família</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <link id="favicon-link" rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="stylesheet" href="/style.css" />
 </head>
@@ -13,6 +18,17 @@
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
     <span class="orb orb-3"></span>
+  </div>
+
+  <!-- Banner de instalação PWA -->
+  <div id="install-banner" class="install-banner glass" hidden role="region" aria-label="Instalar aplicativo">
+    <img src="/icon-192.png" alt="Pombo" class="install-icon" width="36" height="36" />
+    <div class="install-text">
+      <strong>Baixar Pombo</strong>
+      <span id="install-subtitle">Instale na tela inicial como app</span>
+    </div>
+    <button id="install-btn" type="button" class="install-action">Instalar</button>
+    <button id="install-close" type="button" class="install-close" aria-label="Fechar">✕</button>
   </div>
 
   <!-- Popover de Aparência (Tema + Cor) -->
