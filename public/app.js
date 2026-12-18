@@ -572,11 +572,9 @@ document.addEventListener('click', (e) => {
 });
 
 (function init() {
-  const savedTheme =
-    localStorage.getItem(THEME_KEY) ||
-    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
   applyTheme(savedTheme);
-  applyAccent(localStorage.getItem(ACCENT_KEY) || 'indigo');
+  applyAccent(localStorage.getItem(ACCENT_KEY) || 'violet');
 
   try {
     const raw = localStorage.getItem(SESSION_KEY);
