@@ -19,6 +19,7 @@ const chatAppearanceBtn = document.getElementById('chat-appearance-btn');
 const themeOpts = document.querySelectorAll('.theme-opt');
 const colorSwatches = document.getElementById('color-swatches');
 const metaThemeColor = document.getElementById('meta-theme-color');
+const faviconLink = document.getElementById('favicon-link');
 
 const loginScreen = document.getElementById('login-screen');
 const chatScreen = document.getElementById('chat-screen');
@@ -506,6 +507,12 @@ function applyTheme(theme) {
   });
 }
 
+function updateFavicon(hex) {
+  if (!faviconLink) return;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="18" fill="${hex}"/><path d="M17 36c0-9.5 7.5-17 17-17 4.2 0 7.5 1.8 9.8 4.4l5.2-1.4-2.2 4.8c1.4 2.4 2.2 5.2 2.2 8.2 0 9.4-7.6 17-17 17-4.5 0-8.6-1.7-11.6-4.5L14 50l2.2-6.2C16.7 41.4 17 38.8 17 36Z" fill="#fff"/><path d="M25 34c3.5-5.5 9.5-7 14-5.5-2.5 2.5-3.5 5.5-3.5 8.5-3.5 0-7.2-1-10.5-3Z" fill="${hex}" opacity="0.22"/><circle cx="40.5" cy="27.5" r="2" fill="${hex}"/><path d="M47 25.5l4 1.2-3.2 2.3" fill="#f59e0b"/></svg>`;
+  faviconLink.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+}
+
 function applyAccent(accentId) {
   const accent = ACCENTS.find((a) => a.id === accentId) || ACCENTS[0];
   const root = document.documentElement.style;
@@ -514,6 +521,7 @@ function applyAccent(accentId) {
   root.setProperty('--accent-soft', accent.soft);
   root.setProperty('--accent-glow', accent.glow);
   if (metaThemeColor) metaThemeColor.setAttribute('content', accent.hex);
+  updateFavicon(accent.hex);
   localStorage.setItem(ACCENT_KEY, accent.id);
 
   for (const el of colorSwatches.children) {

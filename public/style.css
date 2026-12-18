@@ -250,6 +250,11 @@ textarea {
   box-shadow: 0 10px 24px var(--accent-glow);
 }
 
+.logo-fill {
+  fill: var(--accent);
+  transition: fill 0.25s ease;
+}
+
 .login-header h1 {
   font-size: 24px;
   font-weight: 800;
