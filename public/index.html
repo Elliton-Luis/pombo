@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#6366f1" id="meta-theme-color" />
+  <title>Pombo • Chat da Família</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <!-- Popover de Aparência (Tema + Cor) -->
+  <div id="appearance-popover" class="appearance-popover glass" hidden role="dialog" aria-label="Personalizar aparência">
+    <div class="popover-section">
+      <span class="popover-label">Tema</span>
+      <div class="theme-switch">
+        <button type="button" class="theme-opt" data-theme="light">☀️ Claro</button>
+        <button type="button" class="theme-opt" data-theme="dark">🌙 Escuro</button>
+      </div>
+    </div>
+    <div class="popover-section">
+      <span class="popover-label">Cor</span>
+      <div id="color-swatches" class="color-swatches"></div>
+    </div>
+  </div>
+
+  <!-- Tela inicial: 2 cards (Mãe / Filho) + senha -->
+  <main id="login-screen" class="login-screen">
+    <button
+      id="login-appearance-btn"
+      type="button"
+      class="floating-appearance-btn glass"
+      title="Tema e cores"
+      aria-label="Personalizar tema e cores"
+    >
+      🎨
+    </button>
+
+    <div class="login-card glass">
+      <div class="login-header">
+        <img class="brand-logo" src="/logo.svg" alt="Logo Pombo" width="60" height="60" />
+        <h1>Pombo</h1>
+        <p>Correio direto entre Mãe e Filho</p>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <div class="role-cards" role="radiogroup" aria-label="Escolha quem você é">
+          <button type="button" class="role-card selected" data-role="Mãe" aria-pressed="true">
+            <span class="role-emoji" aria-hidden="true">👩</span>
+            <span class="role-name">Mãe</span>
+          </button>
+
+          <button type="button" class="role-card" data-role="Filho" aria-pressed="false">
+            <span class="role-emoji" aria-hidden="true">🧑</span>
+            <span class="role-name">Filho</span>
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="pin-input">Sua senha</label>
+          <input
+            id="pin-input"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Digite sua senha"
+            required
+          />
+        </div>
+
+        <p id="login-error" class="login-error" hidden></p>
+
+        <button type="submit" id="login-btn" class="btn-primary">Entrar</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Tela do Chat -->
+  <div id="chat-screen" class="chat-screen" hidden>
+    <header class="chat-header glass">
+      <div class="header-left">
+        <img class="avatar-logo" id="header-avatar" src="/logo.svg" alt="Pombo" width="38" height="38" />
+        <div class="header-info">
+          <h2>Pombo</h2>
+          <p id="chat-status" class="chat-status">Conectado</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="current-user-badge" class="user-badge"></span>
+        <button
+          id="chat-appearance-btn"
+          type="button"
+          class="icon-pill"
+          title="Tema e cores"
+          aria-label="Personalizar tema e cores"
+        >
+          🎨
+        </button>
+        <button id="logout-btn" class="btn-ghost" type="button">Trocar</button>
+      </div>
+    </header>
+
+    <section id="messages-container" class="messages-container" aria-live="polite"></section>
+
+    <div id="emoji-picker" class="emoji-picker glass" hidden aria-label="Escolher emoji"></div>
+
+    <form id="composer" class="composer glass">
+      <button
+        id="emoji-btn"
+        type="button"
+        class="emoji-btn"
+        title="Emojis"
+        aria-label="Abrir emojis"
+        aria-expanded="false"
+      >
+        😊
+      </button>
+      <textarea
+        id="message-input"
+        rows="1"
+        placeholder="Digite uma mensagem..."
+        maxlength="2000"
+        aria-label="Digite uma mensagem"
+      ></textarea>
+      <button id="send-btn" type="submit" class="send-btn" aria-label="Enviar mensagem">
+        ➤
+      </button>
+    </form>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
