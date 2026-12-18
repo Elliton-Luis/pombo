@@ -59,7 +59,7 @@ let unreadCount = 0;
 let currentAccentHex = '#8b5cf6';
 let audioCtx = null;
 
-function playPopSound() {
+function unlockAudio() {
   try {
     if (!audioCtx) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -69,17 +69,38 @@ function playPopSound() {
     if (audioCtx.state === 'suspended') {
       audioCtx.resume().catch(() => {});
     }
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(660, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.08);
-    gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + 0.12);
+  } catch {
+    // Ignora se navegador bloquear
+  }
+}
+
+document.addEventListener('pointerdown', unlockAudio, { once: true });
+document.addEventListener('keydown', unlockAudio, { once: true });
+
+function playPopSound() {
+  try {
+    unlockAudio();
+    if (!audioCtx || audioCtx.state !== 'running') return;
+
+    const now = audioCtx.currentTime;
+    const notes = [
+      { freq: 660, start: 0, dur: 0.09 },
+      { freq: 880, start: 0.09, dur: 0.14 },
+    ];
+
+    for (const note of notes) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(note.freq, now + note.start);
+      gain.gain.setValueAtTime(0.001, now + note.start);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + note.start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + note.start + note.dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + note.start);
+      osc.stop(now + note.start + note.dur);
+    }
   } catch {
     // Ignora bloqueio de autoplay
   }
